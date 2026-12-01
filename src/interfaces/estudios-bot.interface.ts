@@ -74,6 +74,8 @@ export interface EstudioListaItem {
     accion?: string | null
     estado?: 'RECIBIDO' | 'PENDIENTE' | 'RESUELTO' | 'SOMBRA'
     resuelto_por?: 'BOT' | 'OPERADORA' | 'EXPENDIO' | null
+    /** Cuándo pasó a resuelto, lo haya resuelto quien sea. */
+    resuelto_en?: string | null
     campos_modificados?: string[] | null
     /** WSP-CREASALES (chat), APPANDROID o APPIOS (pantalla de estudios de la app). */
     origen?: string

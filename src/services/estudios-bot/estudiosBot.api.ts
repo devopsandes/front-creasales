@@ -28,6 +28,8 @@ export interface ListarParams {
     incluirReanalisis?: boolean
     soloReales?: boolean
     estado?: string
+    /** Con estado RESUELTO: ordenar por fecha de resolución, la más reciente primero. */
+    ordenResuelto?: boolean
 }
 
 export const listarEstudios = (params: ListarParams) =>
@@ -43,6 +45,7 @@ export const listarEstudios = (params: ListarParams) =>
                 ...(params.incluirReanalisis ? { incluirReanalisis: 'true' } : {}),
                 ...(params.soloReales ? { soloReales: 'true' } : {}),
                 ...(params.estado ? { estado: params.estado } : {}),
+                ...(params.ordenResuelto ? { ordenResuelto: 'true' } : {}),
             },
         }))
 

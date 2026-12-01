@@ -125,6 +125,12 @@ const EstudiosBot = () => {
   const [soloReales, setSoloReales] = useState(false)
   // Las operadoras arrancan viendo lo que tienen que resolver.
   const [estado, setEstado] = useState('PENDIENTE')
+  // Solo en "Resueltos": ordenar por fecha de resolución en vez de fecha de ingreso (Fede, 01/12/2026).
+  const [ordenResuelto, setOrdenResuelto] = useState(false)
+  const cambiarEstado = (nuevo: string) => {
+    setEstado(nuevo)
+    if (nuevo !== 'RESUELTO') setOrdenResuelto(false)
+  }
   // Chat con el afiliado abierto desde la lista.
   const [chatDe, setChatDe] = useState<EstudioListaItem | null>(null)
   const [toast, setToast] = useState<{ tipo: 'ok' | 'err'; msg: string } | null>(null)
@@ -133,7 +139,7 @@ const EstudiosBot = () => {
   const cargar = useCallback(async (p = 1, silencioso = false) => {
     if (!silencioso) { setCargando(true); setError(null) }
     try {
-      const r = await listarEstudios({ page: p, limit, q, veredicto, revision, incluirPruebas, incluirReanalisis, soloReales, estado })
+      const r = await listarEstudios({ page: p, limit, q, veredicto, revision, incluirPruebas, incluirReanalisis, soloReales, estado, ordenResuelto })
       if (!Array.isArray(r.items)) throw new Error(r.message ?? 'No se pudo obtener el listado')
       setItems(r.items)
       setTotal(r.total ?? 0)
@@ -144,9 +150,9 @@ const EstudiosBot = () => {
     } finally {
       if (!silencioso) setCargando(false)
     }
-  }, [q, veredicto, revision, incluirPruebas, incluirReanalisis, soloReales, estado, limit])
+  }, [q, veredicto, revision, incluirPruebas, incluirReanalisis, soloReales, estado, ordenResuelto, limit])
 
-  useEffect(() => { cargar(1) }, [veredicto, revision, incluirPruebas, incluirReanalisis, soloReales, estado]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { cargar(1) }, [veredicto, revision, incluirPruebas, incluirReanalisis, soloReales, estado, ordenResuelto]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Refresco automático cada minuto, sin parpadeo y sin perder página ni filtros,
   // para que el ícono del chat se ponga rojo solo cuando responde el afiliado
@@ -182,7 +188,7 @@ const EstudiosBot = () => {
           </div>
           <div className="eb-filter-group eb-filter-sm">
             <label className="eb-filter-label">Estado</label>
-            <select className="eb-input" value={estado} onChange={(e) => setEstado(e.target.value)}>
+            <select className="eb-input" value={estado} onChange={(e) => cambiarEstado(e.target.value)}>
               <option value="PENDIENTE">Pendientes de resolver</option>
               <option value="RESUELTO">Resueltos</option>
               <option value="SOMBRA">Sombra (histórico)</option>
@@ -224,6 +230,14 @@ const EstudiosBot = () => {
               Solo reales
             </label>
           </div>
+          {estado === 'RESUELTO' && (
+            <div className="eb-filter-group eb-filter-sm">
+              <label className="eb-filter-label eb-check">
+                <input type="checkbox" checked={ordenResuelto} onChange={(e) => setOrdenResuelto(e.target.checked)} />
+                Ordenar por fecha de resolución
+              </label>
+            </div>
+          )}
           <div className="eb-filter-actions">
             <button className="eb-btn-primary" onClick={() => cargar(page)} disabled={cargando}>
               <FaSync className={cargando ? 'spinning' : ''} /> {cargando ? 'Cargando...' : 'Actualizar'}
