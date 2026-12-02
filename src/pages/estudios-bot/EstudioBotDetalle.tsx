@@ -822,6 +822,21 @@ const Campo = ({ label, valor, igual }: { label: string; valor: string; igual?: 
 
 const fmtPesos = (n: number | string | null | undefined) =>
     n === null || n === undefined || n === '' ? '—' : `$ ${Number(n).toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
+/**
+ * "Monto total de la orden" de Expendio: suma del coseguro (lo que paga el
+ * afiliado) por cantidad. Distinto del total convenido, que es lo que Andes
+ * le paga al prestador. Si a alguna prestación le falta el coseguro, no se
+ * suma a medias: queda "—".
+ */
+const montoOrden = (prestaciones: { coseguro?: number | null; cantidad?: number | null }[]): number | null => {
+    if (!prestaciones.length) return null
+    let total = 0
+    for (const p of prestaciones) {
+        if (p.coseguro === null || p.coseguro === undefined) return null
+        total += p.coseguro * (p.cantidad ?? 1)
+    }
+    return total
+}
 const formatHora = (iso: string) => {
     const d = new Date(iso)
     return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
@@ -861,14 +876,17 @@ const RevisionGuardada = ({ op, total, accion, textoAfiliado }: { op: RevisionOp
         <Campo label="Profesional (efector)" valor={fmtRef(op.efector)} />
         <div className="eb-campo-label" style={{ marginTop: '.5rem' }}>Prestaciones</div>
         <table className="eb-mini-table">
-            <thead><tr><th>Descripción</th><th>Cant.</th><th>$ conv.</th></tr></thead>
+            <thead><tr><th>Descripción</th><th>Cant.</th><th>$ unit.</th><th>$ conv.</th></tr></thead>
             <tbody>
-                {op.prestaciones.length === 0 && <tr><td colSpan={3} className="eb-empty-sm">—</td></tr>}
+                {op.prestaciones.length === 0 && <tr><td colSpan={4} className="eb-empty-sm">—</td></tr>}
                 {op.prestaciones.map((p, i) => (
-                    <tr key={i}><td><span style={{ color: '#6b7280', fontWeight: 600 }}>{i + 1} -</span> {p.descripcion} <span className="eb-cod">(Cod.:{p.codigo})</span></td><td>{p.cantidad}</td><td>{fmtPesos(p.importeConvenido)}</td></tr>
+                    <tr key={i}><td><span style={{ color: '#6b7280', fontWeight: 600 }}>{i + 1} -</span> {p.descripcion} <span className="eb-cod">(Cod.:{p.codigo})</span></td><td>{p.cantidad}</td><td>{fmtPesos(p.coseguro)}</td><td>{fmtPesos(p.importeConvenido)}</td></tr>
                 ))}
                 {op.prestaciones.length > 0 && (
-                    <tr><td colSpan={2} style={{ textAlign: 'right' }}><b>Total convenido</b></td><td><b>{fmtPesos(total)}</b></td></tr>
+                    <>
+                        <tr><td colSpan={3} style={{ textAlign: 'right' }}><b>Total convenido</b></td><td><b>{fmtPesos(total)}</b></td></tr>
+                        <tr><td colSpan={3} style={{ textAlign: 'right' }}><b>Monto total de la orden</b></td><td><b>{fmtPesos(montoOrden(op.prestaciones))}</b></td></tr>
+                    </>
                 )}
             </tbody>
         </table>
@@ -922,9 +940,9 @@ const VistaBot = ({ bot, op, total, mostrarJson, setMostrarJson }: {
 
             <div className="eb-campo-label" style={{ marginTop: '.5rem' }}>Prestaciones (lo que leyó → lo que eligió del catálogo)</div>
             <table className="eb-mini-table">
-                <thead><tr><th>Leído en el pedido</th><th>Catálogo</th><th>Cant.</th><th>$ conv.</th><th>Método</th></tr></thead>
+                <thead><tr><th>Leído en el pedido</th><th>Catálogo</th><th>Cant.</th><th>$ unit.</th><th>$ conv.</th><th>Método</th></tr></thead>
                 <tbody>
-                    {bot.prestaciones.length === 0 && <tr><td colSpan={5} className="eb-empty-sm">—</td></tr>}
+                    {bot.prestaciones.length === 0 && <tr><td colSpan={6} className="eb-empty-sm">—</td></tr>}
                     {bot.prestaciones.map((p, i) => {
                         const igual = op ? (p.idCodigo ? codigosOp.has(p.idCodigo) : false) : null
                         return (
@@ -932,6 +950,7 @@ const VistaBot = ({ bot, op, total, mostrarJson, setMostrarJson }: {
                                 <td><span style={{ color: '#6b7280', fontWeight: 600 }}>{i + 1} -</span> {p.texto}{p.codigoEscrito ? <span className="eb-cod"> [{p.codigoEscrito}]</span> : null}</td>
                                 <td>{p.descripcion ? <>{p.descripcion} <span className="eb-cod">(Cod.:{p.codigo})</span></> : <i>sin match</i>}</td>
                                 <td>{p.cantidad}</td>
+                                <td>{fmtPesos(p.coseguro)}</td>
                                 <td>{fmtPesos(p.importeConvenido)}</td>
                                 <td>
                                     <span className="eb-cod">
@@ -945,7 +964,10 @@ const VistaBot = ({ bot, op, total, mostrarJson, setMostrarJson }: {
                         )
                     })}
                     {bot.prestaciones.length > 0 && (
-                        <tr><td colSpan={3} style={{ textAlign: 'right' }}><b>Total convenido</b></td><td><b>{fmtPesos(total)}</b></td><td></td></tr>
+                        <>
+                            <tr><td colSpan={4} style={{ textAlign: 'right' }}><b>Total convenido</b></td><td><b>{fmtPesos(total)}</b></td><td></td></tr>
+                            <tr><td colSpan={4} style={{ textAlign: 'right' }}><b>Monto total de la orden</b></td><td><b>{fmtPesos(montoOrden(bot.prestaciones))}</b></td><td></td></tr>
+                        </>
                     )}
                 </tbody>
             </table>
