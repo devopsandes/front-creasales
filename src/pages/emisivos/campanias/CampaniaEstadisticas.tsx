@@ -230,6 +230,14 @@ const CampaniaEstadisticas = ({ campania: inicial, onCerrar, onAviso }: Estadist
             {(s.lista.AFILIADO ?? 0) > 0 && (
               <Fila etiqueta="Son afiliados" cantidad={s.lista.AFILIADO ?? 0} base={s.total} ayuda="Afiliados de Andes que estaban en la lista: no reciben" />
             )}
+            {(s.lista.NO_VERIFICADO ?? 0) > 0 && (
+              <Fila
+                etiqueta="Sin verificar en el padrón"
+                cantidad={s.lista.NO_VERIFICADO ?? 0}
+                base={s.total}
+                ayuda="El padrón no contestó al cargar la lista: no se sabe si son afiliados y no reciben"
+              />
+            )}
             {(s.lista.QUITADO ?? 0) > 0 && (
               <Fila etiqueta="Quitados a mano" cantidad={s.lista.QUITADO ?? 0} base={s.total} ayuda="Se sacaron de la lista antes de enviar" />
             )}

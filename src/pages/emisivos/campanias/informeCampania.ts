@@ -370,6 +370,7 @@ export const armarInforme = (campania: Campania, stats: EstadisticasCampania, li
     if ((stats.lista.SIN_DNI ?? 0) > 0) motivos.push(`${numero(stats.lista.SIN_DNI ?? 0)} sin DNI ni CUIL`);
   }
   if ((stats.lista.AFILIADO ?? 0) > 0) motivos.push(`${numero(stats.lista.AFILIADO ?? 0)} son afiliados de Andes`);
+  if ((stats.lista.NO_VERIFICADO ?? 0) > 0) motivos.push(`${numero(stats.lista.NO_VERIFICADO ?? 0)} no se pudieron verificar en el padrón`);
   if ((stats.lista.QUITADO ?? 0) > 0) motivos.push(`${numero(stats.lista.QUITADO ?? 0)} quitados a mano antes de enviar`);
   parrafos.push(
     descartadas > 0

@@ -14,7 +14,7 @@ export const MAX_TEXTO_ALTERNATIVO = 500;
  */
 export const muestraDescartados = (tipo: TipoDestinatario, conPadron: boolean): boolean => conPadron || tipo === 'contactos';
 export const conEtiquetaDeContactos = <T extends { valor: string; etiqueta: string }>(filtros: T[], tipo: TipoDestinatario): T[] =>
-  tipo === 'contactos' ? filtros.map((f) => (f.valor === 'descartados' ? { ...f, etiqueta: 'Son afiliados (no reciben)' } : f)) : filtros;
+  tipo === 'contactos' ? filtros.map((f) => (f.valor === 'descartados' ? { ...f, etiqueta: 'Afiliados o sin verificar (no reciben)' } : f)) : filtros;
 
 /**
  * Por qué una campaña a contactos enviándose no avanza (emisivos manda `topeDiario`), en una frase, o null si avanza:

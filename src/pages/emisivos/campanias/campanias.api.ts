@@ -92,6 +92,8 @@ export interface ResumenLista {
   quitados?: number;
   /** Contactos: afiliados de Andes que se sacaron de la lista (solo viene si hubo alguno). */
   afiliados?: number;
+  /** Contactos con "sacar afiliados": el padrón no pudo confirmarlos y no reciben (solo viene si hubo alguno; 11/12/2026). */
+  noVerificados?: number;
   /** Personas sumadas con "Agregar personas" después de la carga que quedaron recibiendo. */
   agregadas?: number;
   /** Líneas pegadas en "Agregar personas" que no eran un DNI, CUIL o mail válido. */
@@ -110,7 +112,7 @@ export interface OpcionReenvio {
   disponible: boolean;
 }
 
-export type EstadoListaPersona = 'OK' | 'BAJA_PADRON' | 'NO_ENCONTRADO' | 'SIN_DNI' | 'QUITADO' | 'AFILIADO';
+export type EstadoListaPersona = 'OK' | 'BAJA_PADRON' | 'NO_ENCONTRADO' | 'SIN_DNI' | 'QUITADO' | 'AFILIADO' | 'NO_VERIFICADO';
 /** Los de abajo de 'descartados' son para la tabla de Estadísticas (filtrosPersonas en emisivos). */
 export type FiltroLista =
   | 'todos'
@@ -239,7 +241,7 @@ export interface ResultadoPrueba {
 
 export interface EstadisticasCampania {
   total: number;
-  lista: { OK?: number; BAJA_PADRON?: number; NO_ENCONTRADO?: number; SIN_DNI?: number; QUITADO?: number; AFILIADO?: number };
+  lista: { OK?: number; BAJA_PADRON?: number; NO_ENCONTRADO?: number; SIN_DNI?: number; QUITADO?: number; AFILIADO?: number; NO_VERIFICADO?: number };
   app: { conApp: number; sinApp: number };
   parentesco: { titulares: number; familiares: number; sinDato: number };
   push: {
