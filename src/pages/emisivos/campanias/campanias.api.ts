@@ -94,6 +94,8 @@ export interface ResumenLista {
   afiliados?: number;
   /** Contactos con "sacar afiliados": el padrón no pudo confirmarlos y no reciben (solo viene si hubo alguno; 11/12/2026). */
   noVerificados?: number;
+  /** Contactos cuyo dominio de mail no existe o no recibe correo: no reciben (solo viene si hubo alguno; 14/12/2026). */
+  dominioSinCorreo?: number;
   /** Personas sumadas con "Agregar personas" después de la carga que quedaron recibiendo. */
   agregadas?: number;
   /** Líneas pegadas en "Agregar personas" que no eran un DNI, CUIL o mail válido. */

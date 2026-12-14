@@ -401,6 +401,7 @@ export const lineasResumen = (resumen: ResumenLista, tipo: TipoDestinatario): st
   if (tipo === 'contactos') {
     sumar(resumen.afiliados, (n) => `${numero(n)} ${n === 1 ? 'es afiliado' : 'son afiliados'} de Andes (no ${n === 1 ? 'recibe' : 'reciben'})`, true);
     sumar(resumen.noVerificados, (n) => `${numero(n)} no se ${n === 1 ? 'pudo' : 'pudieron'} verificar en el padrón (no ${n === 1 ? 'recibe' : 'reciben'})`, true);
+    sumar(resumen.dominioSinCorreo, (n) => `${numero(n)} con un mail de un dominio que no recibe correo (no ${n === 1 ? 'recibe' : 'reciben'})`, true);
   }
   if (resumen.invalidas) {
     const filas = resumen.filasInvalidas ?? [];
