@@ -390,7 +390,11 @@ export const armarInforme = (campania: Campania, stats: EstadisticasCampania, li
         : `El mail no tenía botón, así que no hay clicks que medir. ${numero(stats.mail.bajas)} ${plural(stats.mail.bajas, 'pidió', 'pidieron')} no recibir más mails.`,
     );
     if (stats.mail.pendientes > 0) partes.push(`Todavía quedan ${numero(stats.mail.pendientes)} por enviar.`);
-    if (stats.mail.errores > 0) partes.push(`${numero(stats.mail.errores)} ${plural(stats.mail.errores, 'rebotó', 'rebotaron')} (error al enviar).`);
+    if (stats.mail.errores > 0) partes.push(`${numero(stats.mail.errores)} no ${plural(stats.mail.errores, 'se pudo', 'se pudieron')} enviar (el servidor de correo los rechazó).`);
+    const rebotados = stats.mail.rebotados ?? 0;
+    if (rebotados > 0) partes.push(`${numero(rebotados)} ${plural(rebotados, 'mail rebotó', 'mails rebotaron')} después de salir (la dirección no existe): no reciben más campañas.`);
+    const quejas = stats.mail.quejas ?? 0;
+    if (quejas > 0) partes.push(`${numero(quejas)} ${plural(quejas, 'persona lo marcó', 'personas lo marcaron')} como spam: no reciben más campañas.`);
     if (stats.mail.omitidos > 0) {
       partes.push(
         `${numero(stats.mail.omitidos)} ${plural(stats.mail.omitidos, 'persona quedó afuera', 'personas quedaron afuera')} del mail (sin mail, de baja, no encontradas o campaña cancelada).`,

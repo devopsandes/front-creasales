@@ -258,7 +258,11 @@ export interface EstadisticasCampania {
     inciertas?: number;
     leidas: number;
   };
-  mail: { pendientes: number; enviados: number; errores: number; omitidos: number; abiertos: number; clicks: number; bajas: number };
+  /**
+   * rebotados y quejas (14/12/2026): AWS avisó que la dirección no existe o que lo marcaron como spam; siguen contando en
+   * enviados. Opcionales: un emisivos viejo no los manda.
+   */
+  mail: { pendientes: number; enviados: number; errores: number; omitidos: number; abiertos: number; clicks: number; bajas: number; rebotados?: number; quejas?: number };
   banner: { vieron: number; tocaron: number };
   cruces: {
     sinAppConMail: { enviados: number; abrieron: number };

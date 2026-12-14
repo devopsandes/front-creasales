@@ -292,6 +292,22 @@ const CampaniaEstadisticas = ({ campania: inicial, onCerrar, onAviso }: Estadist
               <Fila etiqueta="Abrieron" cantidad={s.mail.abiertos} base={s.mail.enviados} ayuda="Sobre los enviados" />
               <Fila etiqueta="Hicieron clic en el botón" cantidad={s.mail.clicks} base={s.mail.enviados} ayuda="Sobre los enviados" />
               <Fila etiqueta="Se dieron de baja" cantidad={s.mail.bajas} base={s.mail.enviados} ayuda="Sobre los enviados" />
+              {(s.mail.rebotados ?? 0) > 0 && (
+                <Fila
+                  etiqueta="Rebotaron"
+                  cantidad={s.mail.rebotados ?? 0}
+                  base={s.mail.enviados}
+                  ayuda="AWS avisó que la dirección no existe: no reciben más campañas. Si pasan el límite, la campaña se pausa sola"
+                />
+              )}
+              {(s.mail.quejas ?? 0) > 0 && (
+                <Fila
+                  etiqueta="Marcaron como spam"
+                  cantidad={s.mail.quejas ?? 0}
+                  base={s.mail.enviados}
+                  ayuda="AWS avisó que lo marcaron como spam: no reciben más campañas. Con muy pocas, la campaña se pausa sola"
+                />
+              )}
               <p className="campanias-ayuda">
                 {numero(s.mail.omitidos)} {s.mail.omitidos === 1 ? 'persona quedó afuera' : 'personas quedaron afuera'} del mail (sin mail,
                 de baja, no encontradas o campaña cancelada). Abrieron, clic y baja se calculan sobre los enviados.
