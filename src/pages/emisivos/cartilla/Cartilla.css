@@ -1,0 +1,36 @@
+/* Cartilla.css — lo propio de la pestaña Cartilla. El resto (botones, lista, modal, vista previa) sale de
+   beneficios/Beneficios.css, que se importa en Cartilla.tsx. */
+
+.cartilla-preview-sede {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 8px;
+  border-top: 1px solid #eef1f6;
+}
+
+.cartilla-preview-telefono {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1c3563;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.cartilla-sede {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #e3e8f0;
+  border-radius: 10px;
+}
+
+.cartilla-sede-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}

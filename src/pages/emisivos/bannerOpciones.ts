@@ -70,6 +70,8 @@ export const PANTALLAS_APP = [
   { valor: 'encuesta', etiqueta: 'Encuesta pendiente (app 7.1.6 en adelante)' },
   // 23/10/2026: misma clave que la app (pantallasBanner.ts) y emisivos (PANTALLAS). Receta en emisivos/docs/banners.md.
   { valor: 'beneficios', etiqueta: 'Club de beneficios (app 7.1.8 en adelante)' },
+  // 15/12/2026 (Karen): el formulario "Referí y ganá". Reemplaza la tarjeta fija del Home de la app, que no se podía apagar.
+  { valor: 'referidos', etiqueta: 'Referí y ganá (app 7.2.1 en adelante)' },
 ];
 
 export const nombrePantalla = (pantalla: string): string =>

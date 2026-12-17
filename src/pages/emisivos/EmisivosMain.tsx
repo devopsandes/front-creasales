@@ -5,6 +5,7 @@ import Banner from "./Banner";
 import Encuestas from "./encuestas/Encuestas";
 import Campanias from "./campanias/Campanias";
 import Beneficios from "./beneficios/Beneficios";
+import Cartilla from "./cartilla/Cartilla";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import CrearNotificaciones from "./CrearNotificaciones";
@@ -28,6 +29,8 @@ const PESTANAS: { id: string; titulo: string; contenido: ReactNode }[] = [
   { id: 'campanias', titulo: 'Campañas', contenido: <Campanias /> },
   { id: 'encuestas', titulo: 'Encuestas', contenido: <Encuestas /> },
   { id: 'beneficios', titulo: 'Beneficios', contenido: <Beneficios /> },
+  // 15/12/2026 (Karen): mensajes al pedir la cartilla (Dr. Online y prestadores recomendados).
+  { id: 'cartilla', titulo: 'Cartilla', contenido: <Cartilla /> },
 ];
 
 /** Ancho mínimo de cada pestaña (rem): si la barra no entra en la pantalla, se desplaza en horizontal. */
