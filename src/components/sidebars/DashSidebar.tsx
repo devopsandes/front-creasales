@@ -29,6 +29,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { isLightFeatureDisabled } from "../../config/runtimeConfig";
 import { limpiarSesion } from '../../utils/dispositivoConfiable'
+import { puedeVerEmisivos } from '../../utils/emisivosBloqueados'
 
 type Props = {
   role: string
@@ -65,7 +66,7 @@ const DashSidebar = ({ role }: Props) => {
           {role === 'ROOT' && <DashItem icon={Building2} path='/dashboard/empresa' titulo="Empresa" />}
           <DashItem icon={MessageCircle} path='/dashboard/chats' titulo="Chats" />
           <DashItem icon={History} path='/dashboard/conversaciones' titulo="Conversaciones" />
-          <DashItem icon={MailCheckIcon} path='/dashboard/emisivos' titulo="Emisivos" />
+          {puedeVerEmisivos() && <DashItem icon={MailCheckIcon} path='/dashboard/emisivos' titulo="Emisivos" />}
           {!ticketsDisabled && <DashItem icon={TicketCheck} path='/dashboard/tickets' titulo="Tickets" />}
           {role === 'ROOT' && <DashItem icon={UserCircle2} path='/dashboard/clientes' titulo="Clientes" />}
           <DashItem icon={Stethoscope} path='/dashboard/estudios-bot' titulo="Estudios (bot)" />
