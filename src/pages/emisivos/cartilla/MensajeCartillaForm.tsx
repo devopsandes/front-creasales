@@ -29,6 +29,7 @@ const datosIniciales = (mensaje: MensajeCartilla | null): DatosFormularioMensaje
   tipo: mensaje?.tipo ?? 'drOnline',
   especialidad: mensaje?.especialidad ?? '',
   coincidenciaExacta: mensaje?.coincidenciaExacta ?? false,
+  mostrarEnEstudios: mensaje?.mostrarEnEstudios ?? false,
   provincias: mensaje?.provincias ?? [],
   titulo: mensaje?.titulo ?? '',
   texto: mensaje?.texto ?? '',
@@ -174,6 +175,21 @@ const MensajeCartillaForm = ({ mensaje, onCerrar, onGuardado }: MensajeCartillaF
                   {datos.texto.length}/{LARGOS_MENSAJE.texto}
                 </span>
               </label>
+
+              {datos.tipo === 'recomendacion' && (
+                <label className="beneficio-check">
+                  <input
+                    type="checkbox"
+                    checked={datos.mostrarEnEstudios}
+                    onChange={(e) => cambiar('mostrarEnEstudios', e.target.checked)}
+                  />
+                  Mostrar también en estudios médicos{' '}
+                  <span className="beneficio-ayuda">
+                    (la tarjeta sale arriba del buscador de Estudios médicos a los afiliados de las provincias elegidas. Ahí
+                    no se elige especialidad, así que aparece siempre: marcalo solo si el prestador hace estudios)
+                  </span>
+                </label>
+              )}
 
               {datos.tipo === 'recomendacion' && (
                 <fieldset className="beneficio-fieldset">

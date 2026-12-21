@@ -154,6 +154,7 @@ const Cartilla = () => {
               </div>
               <div className="beneficio-info-linea">{nombreTipo(mensaje.tipo)}</div>
               {mensaje.coincidenciaExacta && <div className="beneficio-info-linea">Solo esa especialidad (nombre completo)</div>}
+              {mensaje.mostrarEnEstudios && <div className="beneficio-info-linea">También en estudios médicos</div>}
               <div className="beneficio-info-linea">{textoProvincias(mensaje.provincias)}</div>
               <div className="beneficio-info-linea">Prioridad: {mensaje.orden}</div>
               {mensaje.tipo === 'recomendacion' && (

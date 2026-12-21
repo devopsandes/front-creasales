@@ -20,6 +20,8 @@ export interface MensajeCartilla {
   especialidad: string;
   /** true = la app compara el nombre entero, no por "contiene" (ej. Traumatología sin la pediátrica). */
   coincidenciaExacta: boolean;
+  /** true = la tarjeta también sale en Estudios médicos de la app (Karen 21/12). Solo en recomendación. */
+  mostrarEnEstudios: boolean;
   /** Vacía = todas las provincias. */
   provincias: string[];
   titulo: string | null;
@@ -43,6 +45,7 @@ export interface DatosFormularioMensaje {
   tipo: TipoMensaje;
   especialidad: string;
   coincidenciaExacta: boolean;
+  mostrarEnEstudios: boolean;
   provincias: string[];
   titulo: string;
   texto: string;
@@ -60,6 +63,8 @@ const cuerpo = (datos: DatosFormularioMensaje) =>
     tipo: datos.tipo,
     especialidad: datos.especialidad.trim(),
     coincidenciaExacta: datos.coincidenciaExacta,
+    // Dr. Online no va en estudios (emisivos devuelve 400): si cambiaron el tipo con la casilla marcada, sale false.
+    mostrarEnEstudios: datos.tipo === 'recomendacion' && datos.mostrarEnEstudios,
     provincias: datos.provincias,
     titulo: datos.titulo.trim(),
     texto: datos.texto.trim(),
