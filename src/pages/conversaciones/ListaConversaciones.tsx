@@ -10,6 +10,7 @@ import { useDispatch } from "react-redux"
 import { openSessionExpired } from "../../app/slices/actionSlice"
 import ConversacionesTabs from "./ConversacionesTabs"
 import "../chats/chats.css"
+import { CANAL_LABELS, getCanalLabel } from "../../utils/canales"
 
 const capitalizeText = (text: string | undefined | null): string => {
     if (!text || typeof text !== "string") return ""
@@ -38,9 +39,6 @@ const formatFecha = (value: string | null): string => {
 
 const PAGE_LIMIT = 30
 const SCROLL_BOTTOM_THRESHOLD_PX = 260
-
-const CANAL_LABELS: Record<string, string> = { WHATSAPP: 'WhatsApp', WEB: 'Web', ANDROID: 'App Android', IOS: 'App iOS' }
-const canalLabel = (canal?: string | null) => CANAL_LABELS[String(canal ?? 'WHATSAPP').toUpperCase()] ?? String(canal)
 
 /** AAAA-MM-DD en hora local, para los inputs de fecha. */
 const toInputDate = (d: Date) => {
@@ -262,10 +260,7 @@ const ListaConversaciones = () => {
                                 <Radio className="filter-input-icon" size={18} />
                                 <select className={`filter-select ${canal === "" ? "filter-select--placeholder" : ""}`} value={canal} onChange={(e) => setCanal(e.target.value)}>
                                     <option value="">Todos los canales</option>
-                                    <option value="WHATSAPP">WhatsApp</option>
-                                    <option value="WEB">Web</option>
-                                    <option value="ANDROID">App Android</option>
-                                    <option value="IOS">App iOS</option>
+                                    {Object.entries(CANAL_LABELS).map(([valor, label]) => <option key={valor} value={valor}>{label}</option>)}
                                 </select>
                             </div>
                             {esAuditor && (
@@ -329,7 +324,7 @@ const ListaConversaciones = () => {
                                             </div>
                                             <div className="chat-item-phone">
                                                 {telefono}
-                                                <span className={`conv-canal conv-canal--${String(conv.canal ?? 'WHATSAPP').toLowerCase()}`}>{canalLabel(conv.canal)}</span>
+                                                <span className={`conv-canal conv-canal--${String(conv.canal ?? 'WHATSAPP').toLowerCase()}`}>{getCanalLabel(conv.canal)}</span>
                                                 {conv.numeroConversacion ? <span className="conv-nro">N° {conv.numeroConversacion}</span> : null}
                                             </div>
                                             <div className="chat-item-phone">Archivó: <b>{formatArchivadoPor(conv)}</b></div>

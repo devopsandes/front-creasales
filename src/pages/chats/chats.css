@@ -2064,6 +2064,8 @@
 .conv-canal--web { background: #dbeafe; color: #1e40af; }
 .conv-canal--android { background: #ede9fe; color: #5b21b6; }
 .conv-canal--ios { background: #fce7f3; color: #9d174d; }
+.conv-canal--facebook { background: #e0f2fe; color: #0369a1; }
+.conv-canal--instagram { background: #ffedd5; color: #9a3412; }
 
 .conv-nro {
     margin-left: 0.4rem;

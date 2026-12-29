@@ -41,18 +41,7 @@ import { convClient } from '../../services/apiClient'
 import MentionModal from '../../components/modal/MentionModal'
 import { getAuthSessionReason, getSocketAuthSessionReason } from '../../utils/authSession'
 import { useQuickResponsesCatalog } from '../../hooks/useQuickResponsesCatalog'
-
-const CANAL_LABELS: Record<string, string> = {
-    WHATSAPP: 'WhatsApp',
-    WEB: 'Web',
-    ANDROID: 'App Android',
-    IOS: 'App iOS',
-}
-
-const getCanalLabel = (canal: string | undefined | null): string => {
-    if (!canal) return 'WhatsApp'
-    return CANAL_LABELS[canal] ?? canal
-}
+import { esCanalRedes, getCanalLabel } from '../../utils/canales'
 
 /** Normaliza GET /tags/chat/:chatId (admin); admite `tags` o `items` y aliases de campo. */
 const normalizeChatTagsFromApi = (resp: any): ChatTag[] => {
@@ -123,6 +112,8 @@ const Chats = () => {
     const [docPreview, setDocPreview] = useState<DocPreview | null>(null)
     const [mensaje, setMensaje] = useState<string>('')
     const [condChat, setCondChat] = useState<boolean>(false)
+    // Canal según el detalle del chat, por si no está en la lista cargada.
+    const [canalDetalle, setCanalDetalle] = useState<string | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
     const [archivos, setArchivos] = useState<File[]>([])
     const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
@@ -237,6 +228,15 @@ const Chats = () => {
     const botEnabled = (currentChat as any)?.botEnabled
     const effectiveBotEnabled = typeof botEnabled === "boolean" ? botEnabled : true
     const operador = currentChat?.operador
+    const canal = currentChat?.canal ?? canalDetalle
+    const esRedes = esCanalRedes(canal)
+    // Messenger e Instagram: Meta cuenta las 24 horas desde el último mensaje de la
+    // PERSONA, no desde el último del chat. Si no está entre los cargados se deja
+    // escribir: el servidor vuelve a controlar y avisa si no se entregó.
+    const ultimoEntrante = esRedes ? [...mensajes].reverse().find((m: any) => m?.kind === 'message' && m?.msg_entrada) : undefined
+    const puedeEscribir = esRedes
+        ? !ultimoEntrante?.createdAt || menos24hs(new Date(ultimoEntrante.createdAt))
+        : condChat
 
     const userIdFromToken = useMemo(() => {
         try {
@@ -1138,6 +1138,7 @@ const Chats = () => {
             if (!id) return
             setTimelineError(null)
             setMensajes([])
+            setCanalDetalle(null)
             try {
                 chatLoadControllerRef.current?.abort()
                 timelineLoadControllerRef.current?.abort()
@@ -1152,6 +1153,7 @@ const Chats = () => {
                     return
                 }
                 setConversacionNumero((chatData as any)?.chat?.lastConversacionNumero ?? null)
+                setCanalDetalle((chatData as any)?.chat?.canal ?? null)
             } catch (error) {
                 if ((error as any)?.name === 'AbortError' || (error as any)?.code === 'ERR_CANCELED') return
                 setConversacionNumero(null)
@@ -1455,6 +1457,11 @@ const Chats = () => {
             const hasFiles = archivos.length > 0
             const mentions = mentionsDisabled ? [] : selectedMentionUsers.map((user) => ({ userId: user.id }))
             if (trimmedMessage.length === 0 && !hasFiles) { setErrorModalMessage('Debe escribir un mensaje'); setIsErrorModalOpen(true); return }
+            if (hasFiles && esRedes) {
+                setErrorModalMessage(`Por ${getCanalLabel(canal)} todavía no se pueden enviar archivos. Quitá el adjunto para enviar el texto, o guardalo como Nota Privada.`)
+                setIsErrorModalOpen(true)
+                return
+            }
             if (isSendingRef.current) return
             if (lastSentMessageRef.current === `${id}:${trimmedMessage}` && !hasFiles) return
             isSendingRef.current = true
@@ -1874,7 +1881,7 @@ const Chats = () => {
                                 </div>
                                 <p className='nombre-chat'>
                                     <span>{nombre}</span>
-                                    <span>+{telefono}</span>
+                                    <span>{esRedes ? getCanalLabel(canal) : `+${telefono}`}</span>
                                 </p>
                                 {conversacionNumero && (
                                     <span className='chat-conversacion-id'>Nro.Conversación: {conversacionNumero}</span>
@@ -1999,10 +2006,12 @@ const Chats = () => {
                                     // El pintado de mensajes y eventos es compartido con Conversaciones archivadas.
                                     return <TimelineItemView key={key} item={msj} onPreview={setDocPreview} />
                                 })}
-                                {!condChat && (
+                                {!puedeEscribir && (
                                     <div className='contenedor-archivado contenedor-aviso-24h'>
                                         <p className='mensaje-archivado mensaje-aviso-24h'>
-                                            Como pasaron 24 horas del último mensaje recibido debes iniciar esta conversación con una plantilla, cuando te responda podrás conversar libremente.
+                                            {esRedes
+                                                ? `Pasaron más de 24 horas del último mensaje de esta persona. ${getCanalLabel(canal)} no permite escribirle hasta que vuelva a escribir. Mientras tanto podés dejar notas privadas.`
+                                                : 'Como pasaron 24 horas del último mensaje recibido debes iniciar esta conversación con una plantilla, cuando te responda podrás conversar libremente.'}
                                         </p>
                                     </div>
                                 )}
@@ -2036,7 +2045,7 @@ const Chats = () => {
                                         <button type='button' onClick={() => setArchivos([])} className='text-red-600 hover:text-red-800 font-bold'>✕</button>
                                     </div>
                                 )}
-                                {condChat ? (
+                                {puedeEscribir ? (
                                     <form action="" className='enviar-msj gap-1 relative w-full' onSubmit={handleClickBtn}>
                                         <button type='button' className='btn-msg btn-nota-privada' onClick={handleNotaPrivada}>Nota Privada</button>
                                         <textarea
@@ -2097,7 +2106,7 @@ const Chats = () => {
                                                 </div>
                                             </div>
                                         )}
-                                        <button type='button' className='btn-msg btn-plantilla' onClick={() => dispatch(switchModalPlantilla())}>Plantilla</button>
+                                        {!esRedes && <button type='button' className='btn-msg btn-plantilla' onClick={() => dispatch(switchModalPlantilla())}>Plantilla</button>}
                                         <button type='submit' className='btn-msg' disabled={isSendingRef.current}>Enviar</button>
                                     </form>
                                 ) : (
@@ -2122,9 +2131,9 @@ const Chats = () => {
                                             <IoIosAttach size={25} className='text-gray-700 cursor-pointer' />
                                         </button>
                                         <input type="file" accept="application/pdf, image/jpeg, image/png, image/webp, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" ref={fileInputRef} style={{ display: "none" }} onChange={handleAddFile} />
-                                        <button onClick={() => dispatch(switchModalPlantilla())} className="btn flex gap-2 rounded-xl cursor-pointer bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 shadow transition duration-200">
+                                        {!esRedes && <button onClick={() => dispatch(switchModalPlantilla())} className="btn flex gap-2 rounded-xl cursor-pointer bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 shadow transition duration-200">
                                             Enviar plantilla
-                                        </button>
+                                        </button>}
                                     </div>
                                 )}
                             </div>
@@ -2326,7 +2335,7 @@ const Chats = () => {
                                             <div className='chat-info-panel-rows'>
                                                 <div className='chat-info-panel-row'>
                                                     <span className='chat-info-panel-label'>Canal</span>
-                                                    <span className='chat-info-panel-value'>{getCanalLabel((currentChat as any)?.canal)}</span>
+                                                    <span className='chat-info-panel-value'>{getCanalLabel(canal)}</span>
                                                 </div>
                                                 {/* <div className='chat-info-panel-row'>
                                                     <span className='chat-info-panel-label'>Estado</span>

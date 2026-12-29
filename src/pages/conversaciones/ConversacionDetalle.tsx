@@ -96,7 +96,7 @@ const ConversacionDetalle = () => {
                     </div>
                     <p className="nombre-chat">
                         <span>{nombre}</span>
-                        <span>+{telefono}</span>
+                        {telefono && <span>+{telefono}</span>}
                     </p>
                     {conversacion.numeroConversacion && (
                         <span className="chat-conversacion-id">Nro.Conversación: {conversacion.numeroConversacion}</span>

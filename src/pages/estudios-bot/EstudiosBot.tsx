@@ -69,6 +69,8 @@ export const ORIGEN_CFG: Record<string, { label: string; cls: string }> = {
   'WEB-ANDES': { label: 'CHAT WEB', cls: 'eb-tag-origen-web' },
   'CHAT-ANDROID': { label: 'CHAT ANDROID', cls: 'eb-tag-origen-chat-android' },
   'CHAT-IOS': { label: 'CHAT IOS', cls: 'eb-tag-origen-chat-ios' },
+  'CHAT-FACEBOOK': { label: 'CHAT MESSENGER', cls: 'eb-tag-origen-chat-facebook' },
+  'CHAT-INSTAGRAM': { label: 'CHAT INSTAGRAM', cls: 'eb-tag-origen-chat-instagram' },
   APPANDROID: { label: 'APP ANDROID', cls: 'eb-tag-origen-android' },
   APPIOS: { label: 'APP IOS', cls: 'eb-tag-origen-ios' },
   APP: { label: 'APP (VERSIÓN VIEJA)', cls: 'eb-tag-origen-app-vieja' },

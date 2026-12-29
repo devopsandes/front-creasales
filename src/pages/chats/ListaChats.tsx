@@ -17,18 +17,7 @@ import { perfMark, perfTrackNavigation } from "../../utils/perfTracker"
 import { isLightFeatureDisabled } from "../../config/runtimeConfig"
 import { getTags, getTagsByChatIds } from "../../services/tags/tags.services"
 import { getAuthSessionReason, getSocketAuthSessionReason } from "../../utils/authSession"
-
-const CANAL_LABELS: Record<string, string> = {
-    WHATSAPP: 'WhatsApp',
-    WEB: 'Web',
-    ANDROID: 'App Android',
-    IOS: 'App iOS',
-}
-
-const getCanalLabel = (canal: string | undefined | null): string => {
-    if (!canal) return 'WhatsApp' // fallback para chats viejos sin canal seteado
-    return CANAL_LABELS[canal] ?? canal
-}
+import { getCanalLabel } from "../../utils/canales"
 
 const capitalizeText = (text: string | undefined | null): string => {
     if (!text || typeof text !== 'string') return '';
@@ -1180,7 +1169,7 @@ const ListaChats = () => {
                                         const telefono = chat.cliente?.telefono || ''
                                         dispatch(setChatListUiState({ chatListTab: tab }))
                                         dispatch(setChatListCacheMeta({ chatListQueryKey: '', chatListLoadedQueryKey: '', chatListUpdatedAt: 0 }))
-                                        navigate(`/dashboard/chats/${chat.id}?telefono=${telefono}&nombre=${nombre}&scrollToConversacion=${numero}`)
+                                        navigate(`/dashboard/chats/${chat.id}?telefono=${telefono}&nombre=${encodeURIComponent(nombre)}&scrollToConversacion=${numero}`)
                                     }
                                 } catch { }
                             }}
@@ -1263,7 +1252,7 @@ const ListaChats = () => {
                                     const mentionChecked = (selectedMentionChatIds || []).includes(mentionId)
                                     return (
                                         <Link
-                                            to={`/dashboard/chats/${chatId}?telefono=${telefono}&nombre=${chat.cliente?.nombre || ''}&eventoId=${mention?.eventoId ?? ''}`}
+                                            to={`/dashboard/chats/${chatId}?telefono=${telefono}&nombre=${encodeURIComponent(chat.cliente?.nombre || '')}&eventoId=${mention?.eventoId ?? ''}`}
                                             className={`item-lista text-left ${mention?.eventoId != null && mention?.eventoId === currentEventoId ? 'active' : ''} ${isRead ? 'opacity-50' : ''}`}
                                             key={mentionId}
                                             onClick={() => { handleOpenChat() }}
@@ -1310,7 +1299,7 @@ const ListaChats = () => {
                                         const chatTags = getRenderTags(chat)
                                         return (
                                             <Link
-                                                to={`/dashboard/chats/${chat.id}?telefono=${chat.cliente?.telefono || ''}&nombre=${chat.cliente?.nombre || ''}`}
+                                                to={`/dashboard/chats/${chat.id}?telefono=${chat.cliente?.telefono || ''}&nombre=${encodeURIComponent(chat.cliente?.nombre || '')}`}
                                                 className={`item-lista text-left ${chat.id === activeChatId ? 'active' : ''} ${showMarker ? 'chat-item-unread' : ''}`}
                                                 key={chat.id}
                                                 onClick={handleOpenChat}
